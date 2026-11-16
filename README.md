@@ -76,7 +76,7 @@ GET https://api.univibe.cc/openai/v1/models
 | `gpt-`, `codex-` | OpenAI Responses   | `https://api.univibe.cc/openai/v1`     |
 | `gemini-`        | Gemini             | `https://api.univibe.cc/gemini/v1beta` |
 
-未识别的动态模型默认按 OpenAI Responses 接入。
+未识别的动态模型默认按 OpenAI Responses 接入。OpenAI Responses 模型（包括 GPT/Codex）的上下文窗口默认声明为 1,000,000 tokens，最大输出为 128,000 tokens，静态回退列表和动态模型列表使用相同配置。这是客户端声明值，UniVibe 模型列表接口未提供上下文上限，服务端实际支持范围仍以其限制为准。
 
 ## 检查
 

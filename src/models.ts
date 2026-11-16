@@ -103,7 +103,7 @@ function profileForModel(modelID: string): {
   if (protocol === "google") {
     return { context: 1_000_000, output: 65_536, reasoning: true, image: true };
   }
-  return { context: 400_000, output: 128_000, reasoning: true, image: true };
+  return { context: 1_000_000, output: 128_000, reasoning: true, image: true };
 }
 
 export function fallbackConfigModels(): Record<string, ConfigModel> {
