@@ -1,9 +1,18 @@
 import { expect, test } from "vite-plus/test";
 import { loadCredits } from "../src/auth.ts";
+import { UnivibeAuthPlugin } from "../src/plugin.ts";
 import type { FetchLike } from "../src/univibe-api.ts";
 import { loginWebsite } from "../src/univibe-api.ts";
 import type { StoredAuth } from "../src/types.ts";
 import { CREDITS } from "./fixtures.ts";
+
+const CLIENT = {
+  auth: {
+    async set() {
+      return undefined;
+    },
+  },
+};
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -83,4 +92,29 @@ test("an expired website token logs in once and persists the replacement", async
   expect(stored).toHaveLength(1);
   expect(stored[0]?.metadata?.token).toBe("new-token");
   expect(requests.filter((url) => url.endsWith("/api/auth/login"))).toHaveLength(1);
+});
+
+test("authorize returns the API key so a sign-in keeps a key", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => json({ token: "Bearer t", user: { id: 42 } })) as typeof fetch;
+  try {
+    const plugin = await UnivibeAuthPlugin({ client: CLIENT });
+    const method = plugin.auth.methods[0]!;
+    const result = await method.authorize({
+      apiKey: "sk-live",
+      phone: "13800000000",
+      password: "password",
+    });
+    expect(result.type).toBe("success");
+    expect(result).toMatchObject({ key: "sk-live" });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("authorize fails without an API key", async () => {
+  const plugin = await UnivibeAuthPlugin({ client: CLIENT });
+  const method = plugin.auth.methods[0]!;
+  const result = await method.authorize({ phone: "13800000000", password: "password" });
+  expect(result.type).toBe("failed");
 });

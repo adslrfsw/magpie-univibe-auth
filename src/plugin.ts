@@ -183,6 +183,7 @@ export async function UnivibeAuthPlugin(input: PluginInput) {
   async function authMethodsAuthorize(inputs: Record<string, string> = {}): Promise<
     | {
         type: "success";
+        key: string;
         metadata: {
           phone: string;
           password: string;
@@ -192,15 +193,17 @@ export async function UnivibeAuthPlugin(input: PluginInput) {
       }
     | { type: "failed"; error: string }
   > {
+    const apiKey = inputs.apiKey?.trim() ?? "";
     const phone = inputs.phone?.trim() ?? "";
     const password = inputs.password ?? "";
-    if (!phone || !password) {
-      return { type: "failed", error: "请输入 Univibe 手机号和密码" };
+    if (!apiKey || !phone || !password) {
+      return { type: "failed", error: "请输入 Univibe API Key、手机号和密码" };
     }
     try {
       const login = await loginWebsite(phone, password, dependencies.fetchImpl);
       return {
         type: "success",
+        key: apiKey,
         metadata: {
           phone,
           password,
@@ -255,6 +258,13 @@ export async function UnivibeAuthPlugin(input: PluginInput) {
           label: "Univibe API Key + 手机号/密码",
           placeholder: "在 Univibe 控制台 → API密钥 中创建",
           prompts: [
+            {
+              type: "password" as const,
+              key: "apiKey",
+              message: "Univibe API Key",
+              placeholder: "在 Univibe 控制台 → API密钥 中创建",
+              validate: (value: string) => (value.trim() ? undefined : "API Key 不能为空"),
+            },
             {
               type: "text" as const,
               key: "phone",
